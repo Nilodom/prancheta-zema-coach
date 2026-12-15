@@ -1015,9 +1015,9 @@ function draw(){
  })
  $('step').textContent='Passe '+(n+1)+' de 4'
 }
-function tick(now){if(!run)return;t=(t+(now-last)/1850)%4;last=now;draw();raf=requestAnimationFrame(tick)}
+function tick(now){if(!run)return;if(!last)last=now;t=(t+Math.max(0,Math.min(100,now-last))/1850)%4;last=now;draw();raf=requestAnimationFrame(tick)}
 let raf
-function toggle(on){run=on;cancelAnimationFrame(raf);$('play').textContent=run?'Ⅱ Pausar':'▶ Ver animação';if(run){last=performance.now();raf=requestAnimationFrame(tick)}}
+function toggle(on){run=on;cancelAnimationFrame(raf);$('play').textContent=run?'Ⅱ Pausar':'▶ Ver animação';if(run){last=0;raf=requestAnimationFrame(tick)}}
 $('play').onclick=()=>toggle(!run);$('next').onclick=()=>{toggle(false);t=(Math.floor(t)+1)%4;draw()};draw()
 
 const routes=new Map(`10 1424547474 - - -|Trote · marcha · paragem
@@ -1122,7 +1122,7 @@ const dot=(x,y,r,col)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`
 const cone=(x,y,c=gold)=>`<g transform="translate(${x} ${y})"><ellipse cy="7" rx="10" ry="3" fill="#062c2388"/><path d="M-8 6L-2 -9H2L8 6Z" fill="${c}"/><path d="M-4 -1H4" stroke="white" stroke-width="3"/></g>`
 const track=pts=>pts.slice(1).map(([x,y],j)=>line(...pts[j],x,y,mint,2,'4 6')).join('')
 function pathPoint(pts,u){
- const k=Math.max(0,pts.length-1)*Math.min(1,u),a=pts[Math.floor(k)],b=pts[Math.ceil(k)]
+ const k=Math.max(0,pts.length-1)*Math.max(0,Math.min(1,u)),a=pts[Math.floor(k)],b=pts[Math.ceil(k)]
  return a.map((v,i)=>v+(b[i]-v)*(k%1))
 }
 function frame(content,h=300){
@@ -1221,7 +1221,8 @@ function paintDemo(){
 }
 function animateDemo(now){
  if(!playing)return
- phase+=Math.min(now-stamp,100)/((current.id===24?2300:1500))
+ if(!stamp)stamp=now
+ phase+=Math.max(0,Math.min(now-stamp,100))/((current.id===24?2300:1500))
  stamp=now
  if(phase>=visual.count){phase=visual.count;paintDemo();stopDemo();return}
  paintDemo();handle=requestAnimationFrame(animateDemo)
@@ -1233,7 +1234,7 @@ function stopDemo(){
 $('animate').onclick=()=>{
  if(playing)return stopDemo()
  if(phase>=visual.count)phase=0
- playing=true;stamp=performance.now();$('animate').textContent='Ⅱ Pausar';handle=requestAnimationFrame(animateDemo)
+ playing=true;stamp=0;$('animate').textContent='Ⅱ Pausar';handle=requestAnimationFrame(animateDemo)
 }
 $('advance').onclick=()=>{
  stopDemo();phase=phase>=visual.count?0:Math.floor(phase)+1;paintDemo();stopDemo()
