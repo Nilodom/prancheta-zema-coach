@@ -975,14 +975,30 @@ textarea{width:100%;margin:8px 0}label{font-weight:700}
 #reset{color:#123b31}#caption{font-weight:700;margin-bottom:4px}#legend{font-size:14px;color:#415e55;margin-bottom:12px}#vstep{font-size:14px;color:#17654a}#demoControls button{flex:1;padding:10px 5px}#visual svg,#board svg{width:100%;display:block;border-radius:12px;margin:10px 0}
 #board button{font-size:15px;padding:10px;flex:1}
 @media(max-width:720px){.cols{display:block}#filters{grid-template-columns:1.25fr 1fr;gap:7px}input{grid-column:span 2}select{width:100%;font-size:15px;padding:10px 6px}.box,.time,#featured{padding:15px}.tile{min-height:80px}#featured svg{width:70px}.time select{width:auto}.tile em{min-width:48px;height:48px}}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin:15px 0}
+.options button{text-align:left;padding:16px;background:#e0f4e3;border:1px solid #c6dfcc}
+.options button+button{background:#fff1d9;border-color:#efdebf}
+.options span{display:block;font-weight:500;font-size:14px;margin-top:3px}
+#studio h2{margin:16px 0 8px}#studio select{display:block;width:100%;margin-top:5px}
+#studio small{color:#17654a}#map svg{width:100%;display:block;border-radius:12px}
+#brief{font-size:20px;line-height:1.55;margin-bottom:8px}#showCombo{margin-top:15px;width:100%}
+.phase{border-top:1px solid #dfe8df;padding:14px 0}.phase button{margin-top:10px}
+#planBox .green{width:100%;margin:12px 0}#studio .box{margin-bottom:15px}
 </style>
 <div id="browse">
 <div class="line"><h2>Biblioteca de exercícios</h2><button id="all">Ver todos</button></div>
-<div id="filters"><input type="search" id="query" placeholder="Procurar exercício…" aria-label="Procurar exercício">
+<div class="options"><button id="variants">Combinações com bola ›<span>1.920 variantes animadas · 6 atletas</span></button><button id="plans">Sessões de treino ›<span>800 propostas · 45 min · 6 atletas</span></button></div><div id="filters"><input type="search" id="query" placeholder="Procurar exercício…" aria-label="Procurar exercício">
 <select id="cat" aria-label="Categoria"><option value="">Categorias</option>${cats.map(c=>'<option value="'+c.id+'">'+c.name+'</option>').join('')}</select>
 <select id="count" aria-label="Atletas disponíveis"><option value="">Atletas</option>${Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+(i===0?' atleta':i===9?'+ atletas':' atletas')+'</option>').join('')}</select></div>
 <button id="featured"><svg viewBox="0 0 90 90"><rect x="9" y="9" width="72" height="72" fill="none" stroke="#88bc97"/><path d="M45 9L81 45 45 81 9 45Z" fill="none" stroke="white" stroke-dasharray="4"/><g fill="#c1fa83"><circle cx="45" cy="9" r="7"/><circle cx="81" cy="45" r="7"/><circle cx="45" cy="81" r="7"/><circle cx="9" cy="45" r="7"/></g><g fill="#ff896e"><circle cx="36" cy="40" r="6"/><circle cx="54" cy="50" r="6"/></g></svg><div><small>Com animação</small><b>Rondo 4 × 2</b><span>6 atletas · 12 min</span></div></button>
 <div class="line"><b id="total" role="status"></b><button id="clear">Limpar filtros</button></div><div id="cards"></div></div>
+<div id="studio" hidden>
+<div class="line"><button id="homeStudio">‹ Biblioteca</button><small id="serial"></small></div>
+<h2 id="heading"></h2><p id="explain"></p>
+<div class="options"><label>Disposição<select id="shape"></select></label><label>Sequência<select id="pattern"></select></label><label>Entrada<select id="entry"></select></label><label>Finalização<select id="exit"></select></label><label>Tema<select id="program"></select></label></div>
+<div class="box"><h3 id="brief"></h3><div id="sequenceBox"><div class="cols"><div id="map"></div><div><h3>Objetivo</h3><p id="hint"></p><button class="green" id="showCombo">Ver exercício e animação</button></div></div></div>
+<div id="planBox"><button id="sendPlan" class="green">Partilhar sessão</button><p id="feedback" role="status"></p><div id="steps"></div></div></div>
+<button id="another">Seguinte ›</button></div>
 <div hidden id="detail">
 <div class="line"><button id="back">‹ Voltar</button><small id="group"></small></div>
 <h2 id="title"></h2><b id="info"></b>
@@ -1252,6 +1268,134 @@ function showDemo(id){
 }
 
 let current=null,scroll=0,all=false,remaining=0,deadline=0,interval
+const shapes=`Losango aberto|243137547416|Receber de perfil para ligar as duas alas.
+Dupla largura|144147547326|Dar largura sem perder a linha de passe interior.
+Pivô recuado|244166347414|Atrair o jogo para trás antes de lançar o avançado.
+Ala esquerda alta|246137447516|Preparar a diagonal para quem está mais adiantado à esquerda.
+Ala direita alta|243167447316|Ajustar o passe longo ao colega aberto à direita.
+Apoios entre linhas|143246547326|Procurar o colega que se mostra entre os corredores.
+Escada pela esquerda|264257637414|Subir em diagonal sem fechar a linha de retorno.
+Escada pela direita|224651657414|Verificar o ombro antes de mudar de corredor.
+Dois médios por dentro|143246537626|Controlar para o pé mais distante de quem passa.
+Linha quebrada|254136527613|Observar o próximo recetor antes do domínio.
+Triângulo de saída|133237447615|Fixar a atenção num lado e soltar no outro.
+Triângulo avançado|245157447316|Aproximar o último passe do alvo.
+Corredor central|144246547325|Nas distâncias curtas, amortecer com o interior do pé.
+Abertura em leque|234167557414|Aumentar progressivamente a força nos passes para fora.
+Mudança de flanco|254161447613|Levantar a cabeça antes de atravessar o campo.
+Passe vertical|233257447616|Manter o pé de apoio na direção da linha de progressão.
+Apoio frontal|155136447312|O apoio vê os dois lados antes de devolver.
+Apoio em diagonal|134267557416|Oferecer o pé de fora para receber já orientado.
+Largura e profundidade|243167537516|Distinguir o passe de segurança da bola longa.
+Funil para o alvo|143137547526|Reduzir o número de toques à medida que o jogo afunila.`.split('\n').map(s=>s.split('|'))
+const patterns=[
+ ['Tabela à esquerda','124235','O 2 procura o 4 e recebe de volta antes de mudar de flanco.'],
+ ['Tabela à direita','134325','O 3 combina com o 4 e abre o jogo no lado contrário.'],
+ ['Terceiro homem','14235','O 4 joga de frente para o 2, que procura o 3.'],
+ ['Dentro e fora','13245','O 3 muda o lado do jogo. O 2 encontra o apoio interior.']
+]
+const entries=[['Direta','61'],['Pelo lado esquerdo','621'],['Pelo lado direito','631'],['Com devolução','6161'],['Pelo pivô','641'],['Com inversão','6231']]
+const exits=[['Alvo esquerdo','E'],['Alvo direito','D'],['Atrás para o 4','4E'],['Devolução e remate','45D']]
+const programs=`Pressão após perda|10|30|Após perder a bola, tente recuperá-la em cinco segundos. Depois recue em bloco.|O colega mais próximo reagiu à perda?
+Posse em triângulo|13|31|Três passes consecutivos valem um ponto. Após pontuar, entregue a bola ao adversário.|Havia dois apoios para quem tinha a bola?
+Ataque rápido|11|34|Marque em duas portas opostas. Um golo nos oito segundos após recuperar vale dois.|O primeiro passe ganhou espaço?
+Apoio frontal|12|32|Marque um ponto ao receber na zona final e devolver para um colega de frente.|O apoio chegou antes de a bola parar?
+Abrir o jogo|13|33|Defenda duas portas e ataque as duas contrárias. Marque com um passe entre cones.|A equipa encontrou a porta livre?
+Condução para o espaço|10|25|Pontue ao conduzir a bola sob controlo além da linha adversária.|O portador reconheceu quando avançar?
+Saída da pressão|11|29|Coloque uma porta em cada lado do campo. Pontue ao ligar um passe através de qualquer porta, sem repetir a última.|Houve mudança de direção quando a porta fechou?
+Voltar para progredir|12|30|Ataque a linha final por condução. O ponto vale dois se a jogada incluir um passe para trás.|A equipa soube recomeçar sem perder a bola?
+Jogar de primeira|13|32|Marque por passe entre cones. Uma tabela de primeira antes do ponto dá um ponto extra.|A devolução respeitou a velocidade da corrida?
+Todos participam|10|34|Marque nas portas adversárias. O golo vale dois se os três tiverem tocado na bola.|Quem passou voltou a oferecer apoio?`.split('\n').map(s=>s.split('|'))
+const panel=$('studio'),controls=['shape','pattern','entry','exit','program']
+const options=[shapes,patterns,entries,exits,programs]
+controls.forEach((key,i)=>$(key).innerHTML=options[i].map(([name],j)=>'<option value="'+j+'">'+name+'</option>').join(''))
+let planMode=false,chosen,blocks,fromPanel=false,studioScroll=0
+function configure(){
+ const [s,p,start,end,m]=controls.map(k=>+$(k).value)
+ const [theme,warm,skill,game,review]=programs[m]
+ const i=planMode?m%6:start,j=planMode?(m+p)%4:end
+ const [formation,spots,focus]=shapes[s],[pattern,path,hint]=patterns[p]
+ const sequence=entries[i][1].slice(0,-1)+path+exits[j][1]
+ const num=1+s*4+p
+ const name=formation+' · '+pattern
+ const code=(num-1)*24+i*4+j+1
+ const instruction=sequence.split('').map(v=>v==='E'?'alvo esquerdo':v==='D'?'alvo direito':v).join(' → ')
+ chosen={cat:{id:20,name:'Combinação '+code+' de 1.920',equipment:'30 × 20 m, seis atletas e uma bola. Marque os seis postos numerados com discos e duas portas de 2 m na linha final. Ataque da esquerda para a direita, sem guarda-redes. Os alvos esquerdo e direito ficam em cima e em baixo no desenho.'},name,min:6,secs:600,spots,sequence,how:instruction+'. '+hint+' Comece sem oposição, com receção e passe. Após cada tentativa, rode um posto, do 6 para o 1. Faça duas séries de 4 min com 2 min de pausa entre elas.',tip:focus+' Se a linha de passe estiver tapada, ajuste o apoio antes de pedir a bola.'}
+ $('serial').textContent=planMode?'Sessão '+((num-1)*10+m+1)+' de 800':'Variante '+code+' de 1.920'
+ $('brief').textContent=planMode?theme+' · 6 atletas · 45 min':instruction
+ $('sequenceBox').hidden=planMode;$('planBox').hidden=!planMode
+ $('hint').textContent=focus
+ $('map').innerHTML=comboMap(chosen)
+ if(!planMode)return
+ const activity=data[+skill]
+ blocks=[
+ ['Aquecimento',5,data[+warm].name,data[+warm].how,data[+warm]],
+ ['Técnica',8,activity.name,(activity.min===1?'Organize três pistas, dois atletas por pista. ':activity.min===2?'Forme três pares. ':'Forme dois trios. ')+activity.how,activity],
+ ['Água e montagem',2,'Preparar os postos','Distribua os discos e identifique os dois alvos.'],
+ ['Combinação',10,name,instruction+'. '+hint,chosen],
+ ['Água e organização',2,'Duas equipas de três','Prepare um campo de 24 × 16 m e coletes. Marque portas com cones nas linhas finais e faixas de 2 m junto às linhas.'],
+ ['Jogo 3 × 3',13,theme,game+' Duas partes de 6 min com 1 min de pausa.'],
+ ['Retorno à calma',5,'Caminhar e conversar','Reduza o ritmo e reúna o grupo. '+review]
+ ]
+ $('steps').innerHTML=blocks.map(([stage,time,title,body,x],index)=>'<div class="phase"><small>'+stage+' · '+time+' min</small><h3>'+title+'</h3><p>'+body+'</p>'+(x?'<button data-block="'+index+'">Ver exercício</button>':'')+'</div>').join('')
+ $('steps').onclick=e=>{let k=e.target.dataset.block;if(k!==undefined)inspect(blocks[k][4],blocks[k][1])}
+}
+function comboMap(x){
+ const positions=dots(x.spots)
+ return '<svg viewBox="0 0 420 300" role="img" aria-label="Seis postos e dois alvos">'+field(x)+positions.map(([a,b],k)=>dot(a,b,15,mint)+label(a,b+5,k+1,ink,15)).join('')+'</svg>'
+}
+function field(x){
+ let z='<rect width="420" height="300" fill="#115442"/><rect x="18" y="18" width="370" height="264" fill="none" stroke="#90cdb4" stroke-width="2"/>'
+ for(let y of [83,150,217])z+=line(18,y,388,y,'#ffffff3b',1,'6 7')
+ for(let y of [80,220])z+=cone(388,y-19)+cone(388,y+19)+line(388,y-11,388,y+11,gold,4)
+ return z
+}
+function comboDemo(x){
+ const pts=dots(x.spots),seq=x.sequence.split(''),route=seq.map(c=>c==='E'?[388,80]:c==='D'?[388,220]:pts[+c-1])
+ $('legend').textContent='Seis postos · A bola segue a linha branca'
+ $('caption').textContent=x.name
+ frame(field(x))
+ return {count:seq.length-1,draw(u){
+ const t=u*(seq.length-1),k=Math.min(Math.floor(t),seq.length-2),q=Math.min(1,(t-k)*1.25)
+ const [a,b]=route[k],[c,d]=route[k+1]
+ const dest=seq[k+1],msg=dest==='E'?'alvo esquerdo':dest==='D'?'alvo direito':'jogador '+dest
+ $('caption').textContent='Jogador '+seq[k]+' → '+msg
+ let h=line(a,b,c,d,cream,3,'7 5')
+ pts.forEach(([px,py],j)=>{
+ const target=String(j+1)===dest
+ if(target)h+=dot(px,py,20,gold)
+ h+=dot(px,py,16,ink)+dot(px,py,14,mint)+label(px,py+5,j+1,ink,15)
+ })
+ const bx=a+(c-a)*q,by=b+(d-b)*q+10
+ $('motion').innerHTML=h+dot(bx,by,10,ink)+dot(bx,by,8,'white')+dot(bx,by,3,ink)
+ }}
+}
+function inspect(x,mins){
+ studioScroll=window.scrollY;fromPanel=true;panel.hidden=true;openDrill(x)
+ if(mins){$('duration').value=mins*60;reset();$('info').textContent=people(x)+' · '+mins+' min'}
+}
+function studio(mode){
+ planMode=mode;scroll=window.scrollY;$('browse').hidden=true;panel.hidden=false
+ $('heading').textContent=mode?'Sessões de treino':'Combinações com bola'
+ $('program').parentElement.hidden=!mode
+ for(let k of ['entry','exit'])$(k).parentElement.hidden=mode
+ $('explain').textContent=mode?'80 combinações de base × 10 temas de jogo. Cada proposta inclui pausas. Ajuste a carga ao escalão e à condição dos atletas.':'6 atletas · 10 min. Escolha um desenho, uma sequência, uma entrada e uma saída. As variantes partilham a mesma organização de treino.'
+ configure();topTab()
+}
+$('variants').onclick=()=>studio(false);$('plans').onclick=()=>studio(true)
+$('homeStudio').onclick=()=>{panel.hidden=true;$('browse').hidden=false;window.scrollTo(0,scroll)}
+$('showCombo').onclick=()=>inspect(chosen)
+controls.forEach(k=>$(k).onchange=configure)
+$('another').onclick=()=>{
+ const keys=planMode?['program','pattern','shape']:['exit','entry','pattern','shape']
+ for(const k of keys){let el=$(k);el.selectedIndex=(el.selectedIndex+1)%el.options.length;if(el.selectedIndex)break}
+ configure();topTab()
+}
+$('sendPlan').onclick=async()=>{
+ const text='Prancheta Zema Coach · '+$('brief').textContent+'\n\n'+blocks.map(([stage,time,title,body,x])=>stage+' · '+time+' min — '+title+'\n'+(x?x.cat.equipment+'\n':'')+body+(x===chosen?'\n'+chosen.how+'\n'+chosen.tip:'')).join('\n\n')
+ try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);$('feedback').textContent='Sessão copiada.'}}catch(e){if(e.name!=='AbortError')prompt('Copie a sessão',text)}
+}
+
 const topTab=()=>document.querySelector('nav').scrollIntoView()
 function browse(){
  const q=clean($('query').value.trim()),g=$('cat').value,n=+$('count').value
@@ -1273,12 +1417,12 @@ $('clear').onclick=()=>clear(false)
 $('query').oninput=$('cat').onchange=$('count').onchange=browse
 $('featured').onclick=()=>openDrill(data.find(x=>x.name==='Rondo 4 × 2'))
 function openDrill(x){
- current=x;scroll=window.scrollY
+ current=x;if(!fromPanel)scroll=window.scrollY
  $('browse').hidden=true;$('detail').hidden=false
  $('group').textContent=x.cat.name;$('title').textContent=x.name
  $('info').textContent=people(x)+' · '+duration(x.secs)+(x.cat.id<2?' por série':'')
  $('setup').textContent=x.cat.equipment;$('how').textContent=x.how;$('tip').textContent=x.tip
- showDemo(x.id);t=0;draw()
+ if(x.sequence){phase=0;stopDemo();$('visual').hidden=false;$('board').hidden=true;$('demoControls').hidden=false;$('demoName').textContent='Sequência de passes';visual=comboDemo(x);paintDemo()}else showDemo(x.id);t=0;draw()
  $('duration').innerHTML=[15,20,30,45,60,90,120,180,240,300,360,420,480,600,720,900,1200,1500,1800].map(s=>'<option value="'+s+'" '+(x.secs===s?'selected':'')+'>'+(s===90?'1 min 30 s':duration(s))+'</option>').join('')
  $('message').textContent=$('note').value='';reset();topTab()
 }
@@ -1295,7 +1439,7 @@ function paint(){
 }
 $('go').onclick=()=>{if(deadline)return pause();if(!remaining)reset();deadline=Date.now()+remaining;interval=setInterval(paint,200);paint()}
 $('duration').onchange=$('reset').onclick=reset
-$('back').onclick=()=>{stopDemo();toggle(false);pause();$('detail').hidden=true;$('browse').hidden=false;window.scrollTo(0,scroll)}
+$('back').onclick=()=>{stopDemo();toggle(false);pause();$('detail').hidden=true;if(fromPanel){panel.hidden=false;fromPanel=false;window.scrollTo(0,studioScroll);return}$('browse').hidden=false;window.scrollTo(0,scroll)}
 function text(){return ['Prancheta Zema Coach · '+current.name,people(current)+' · '+(+$('duration').value===90?'1 min 30 s':duration(+$('duration').value)),current.cat.equipment,current.how,current.tip,$('note').value.trim()].filter(Boolean).join('\n\n')}
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text());$('message').textContent='Texto copiado.'}catch{prompt('Copie o exercício',text())}}
 $('share').onclick=async()=>{try{if(navigator.share)await navigator.share({text:text()});else window.open('https://wa.me/?text='+encodeURIComponent(text()),'_blank','noopener')}catch(e){if(e.name!=='AbortError')$('copy').click()}}
